@@ -1,0 +1,1 @@
+{"admin/network/device-manager":{"title":"Device Manager","order":55,"action":{"type":"view","path":"network/device-manager"},"depends":{"acl":["luci-app-device-manager"]}}}

@@ -1,0 +1,45 @@
+name: Device Manager APK
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test model, view and backend
+        working-directory: luci-app-device-manager
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libjson-c-dev libmd-dev
+          git clone https://github.com/jow-/ucode.git "$RUNNER_TEMP/ucode"
+          git -C "$RUNNER_TEMP/ucode" checkout b885dd0fe1e974551fb1233ca5f3aa74d80b74d9
+          cmake -S "$RUNNER_TEMP/ucode" -B "$RUNNER_TEMP/build" -DCMAKE_INSTALL_PREFIX=/usr
+          cmake --build "$RUNNER_TEMP/build" -j2
+          sudo cmake --install "$RUNNER_TEMP/build"
+          sudo ldconfig
+          tests/run.sh
+          npm install --ignore-scripts --prefix "$RUNNER_TEMP/dom" jsdom@26
+          NODE_PATH="$RUNNER_TEMP/dom/node_modules" node tests/view.cjs
+      - uses: openwrt/gh-action-sdk@v7
+        env:
+          ARCH: x86_64-openwrt-25.12
+          FEEDNAME: device_manager
+          PACKAGES: luci-app-device-manager
+          V: s
+      - name: Collect release files
+        run: |
+          mkdir -p release
+          find bin/packages -name 'luci-app-device-manager-*.apk' -exec cp {} release/ \;
+          cd release
+          sha256sum *.apk > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: device-manager-25.12
+          path: release/

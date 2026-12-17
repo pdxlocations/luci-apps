@@ -1,0 +1,362 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8"
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:23
+msgid "Access point"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:23
+msgid "Actions"
+msgstr ""
+
+#: htdocs/luci-static/resources/devices.js:97
+msgid "Address conflict"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:104
+msgid "All connections"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:102
+msgid "All devices"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:105
+msgid "All manufacturers"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:100
+msgid "All networks"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:101
+msgid "All states"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:198
+msgid "Available"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:185
+msgid ""
+"Available means no observed claim. Silent static devices may still use an "
+"address."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:107
+msgid "Back up DHCP"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:218
+msgid "Backup unavailable"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:193
+msgid "Broadcast"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:36
+msgid "Close"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:78
+#: htdocs/luci-static/resources/view/network/device-manager.js:108
+msgid "Columns"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:197
+msgid "Conflict"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:22
+msgid "Connection"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:162
+msgid "Create reservation"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:21
+msgid "Current IPv4"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:23
+msgid "DHCP"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:143
+msgid "DHCP hostname"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:174
+msgid "DHCP pools"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:154
+msgid "DHCP reservation"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:223
+msgid "Details"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:21
+#: htdocs/luci-static/resources/view/network/device-manager.js:168
+msgid "Device"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:243
+#: root/usr/share/luci/menu.d/luci-app-device-manager.json:1
+msgid "Device Manager"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:160
+msgid "Display alias only (blank clears)"
+msgstr ""
+
+#: htdocs/luci-static/resources/devices.js:86
+msgid "Duplicate MAC reservation"
+msgstr ""
+
+#: htdocs/luci-static/resources/devices.js:92
+msgid "Duplicate reserved IP"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:102
+msgid "Dynamic leases"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:164
+msgid "Edit reservation"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:178
+msgid "From"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:186
+msgid "Go"
+msgstr ""
+
+#: htdocs/luci-static/resources/devices.js:91
+#: htdocs/luci-static/resources/view/network/device-manager.js:103
+msgid "IP mismatch"
+msgstr ""
+
+#: htdocs/luci-static/resources/devices.js:94
+msgid "Info · inside DHCP pool"
+msgstr ""
+
+#: root/usr/share/rpcd/acl.d/luci-app-device-manager.json:3
+msgid "Inspect device inventory and manage reservations"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:23
+msgid "Last seen"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:235
+msgid "Lease addresses do not prove connectivity."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:146
+msgid "Lease duration (e.g. 12h, infinite or blank)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:23
+msgid "Lease expires"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:196
+msgid "Leased"
+msgstr ""
+
+#: htdocs/luci-static/resources/devices.js:73
+msgid "Locally administered"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:22
+msgid "MAC"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:143
+msgid "MAC address"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:109
+msgid "Manual"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:22
+msgid "Manufacturer"
+msgstr ""
+
+#: htdocs/luci-static/resources/devices.js:98
+msgid "Missing name"
+msgstr ""
+
+#: htdocs/luci-static/resources/devices.js:88
+msgid "Missing or invalid DHCP hostname"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:143
+#: htdocs/luci-static/resources/view/network/device-manager.js:193
+msgid "Network"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:22
+msgid "Network / VLAN"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:171
+msgid "No IPv4 interfaces available"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:198
+msgid "Observed"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:101
+msgid "Offline"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:101
+msgid "Online"
+msgstr ""
+
+#: htdocs/luci-static/resources/devices.js:93
+msgid "Outside expected subnet"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:199
+msgid "Pool"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:178
+msgid "Range label (blank deletes exact range)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:108
+msgid "Refresh"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:150
+msgid "Remove reservation"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:195
+msgid "Reserved"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:21
+#: htdocs/luci-static/resources/view/network/device-manager.js:144
+msgid "Reserved IPv4"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:107
+msgid "Review / Save & Apply"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:194
+msgid "Router"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:99
+msgid "Search devices"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:161
+msgid "Stage alias"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:179
+msgid "Stage range"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:151
+msgid ""
+"Stage removal of this entire UCI host section, including its extra options?"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:148
+msgid "Stage reservation"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:128
+msgid "Staging failed"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:147
+msgid ""
+"Staging leaves the display alias on its original MAC. Check pending changes "
+"before applying."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:102
+msgid "Static reservations"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:21
+msgid "Status"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:205
+msgid "Subnet utilization"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:106
+msgid "Subnets"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:144
+msgid "Suggest available"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:178
+msgid "Through"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:166
+msgid "UCI host sections and observations"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:236
+msgid "Unavailable source"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:101
+#: htdocs/luci-static/resources/view/network/device-manager.js:104
+msgid "Unknown"
+msgstr ""
+
+#: htdocs/luci-static/resources/devices.js:76
+msgid "Unknown device"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:39
+msgid "Unlimited"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:103
+msgid "Unnamed"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:145
+msgid "Use current IP"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:103
+msgid "Warnings"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:104
+msgid "Wired"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:104
+msgid "Wireless"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/network/device-manager.js:103
+msgid "Without reservation"
+msgstr ""

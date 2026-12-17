@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+umask 077
+dir=/var/run/device-manager
+mkdir -p "$dir"
+tmp=$(mktemp "$dir/.stations.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+/usr/bin/ssh -F /etc/device-manager-ssh -o BatchMode=yes -o StrictHostKeyChecking=yes \
+    -o ConnectTimeout=5 -o ServerAliveInterval=5 -o ServerAliveCountMax=2 \
+    -T satellite /usr/libexec/dm-associations > "$tmp"
+test -s "$tmp"
+mv "$tmp" "$dir/satellite.json"

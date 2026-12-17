@@ -1,0 +1,7 @@
+{
+ "nets":[{"id":"office","vlan":"7","lo":167772160,"hi":167772415,"prefix":24,"gateway":"10.0.0.1","pools":[[167772260,167772309]]}],
+ "hosts":[{".name":"one","mac":["00-11-22-33-44-55"],"ip":"10.0.0.10","name":"speaker"},{".name":"two","mac":"02:aa:bb:cc:dd:ee","ip":"10.0.0.11"}],
+ "leases":[{"macaddr":"0011.2233.4455","ipaddr":"10.0.0.110","hostname":"other","expires":60}],
+ "observations":[{"mac":"00:11:22:33:44:55","port":"lan1"},{"mac":"00:11:22:33:44:66","ap":"Local"}],
+ "warnings":[]
+}

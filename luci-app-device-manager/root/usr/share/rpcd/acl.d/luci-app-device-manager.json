@@ -1,0 +1,7 @@
+{
+ "luci-app-device-manager": {
+  "description":"Inspect device inventory and manage reservations",
+  "read":{"ubus":{"device-manager":["snapshot"]},"uci":["dhcp","device_manager"]},
+  "write":{"ubus":{"device-manager":["stage","backup"]},"uci":["dhcp","device_manager"]}
+ }
+}

@@ -1,0 +1,245 @@
+#!/usr/bin/ucode -S
+'use strict';
+
+const fs = require('fs');
+const methods = { snapshot: {}, backup:{}, stage:{
+ mode:'',section:'',original:'',mac:'',name:'',ip:'',lease:'',network:'',label:'',end:''
+} };
+
+function mac(s) {
+	let m = uc(replace(s || '', /[.:-]/g, ''));
+	if (!match(m, /^[0-9A-F]{12}$/) || m == '000000000000' || (hex(substr(m,0,2)) & 1))
+		return null;
+	return replace(m, /(..)(..)(..)(..)(..)(..)/, '$1:$2:$3:$4:$5:$6');
+}
+
+function ip(s) {
+	let a = split(s || '', '.');
+	if (length(a) != 4) return null;
+	let n = 0;
+	for (let x in a) {
+		if (!match(x, /^(0|[1-9][0-9]{0,2})$/) || int(x) > 255) return null;
+		n = n * 256 + int(x);
+	}
+	return n;
+}
+
+function networks(bus, cfg, dhcp) {
+	let nets = [], vids = {}, labels = {};
+	cfg.foreach('network','bridge-vlan', (d) => {
+		if (d.device && d.vlan) vids[d.device+'.'+d.vlan]=d.vlan;
+	});
+	cfg.foreach('network','device', (d) => { if (d.name && d.vid) vids[d.name] = d.vid; });
+	cfg.foreach('wireless','wifi-iface', (w) => {
+		if (w.disabled != "1" && w.ssid)
+			for (let n in (type(w.network) == 'array' ? w.network : split(w.network || '', ' ')))
+				labels[n] = w.ssid;
+	});
+	let dump = bus.call('network.interface','dump',{});
+	if (!dump) die('Interface dump failed');
+	for (let i in dump.interface) {
+		let dev = i.l3_device || i.device || '';
+		for (let a in i['ipv4-address']) {
+			if (i.interface == 'loopback' || ip(a.address) == null) continue;
+			let size = 1 << (32 - a.mask), addr = ip(a.address);
+			let lo = addr - addr % size, hi = lo + size - 1;
+			let net = { id:i.interface, dev, gateway:a.address, lo, hi, prefix:a.mask,
+				ssid:labels[i.interface], vlan:vids[dev] || match(dev, /\.([0-9]+)$/)?.[1], pools:[] };
+			for (let k, d in dhcp) {
+				if (d['.type'] != 'dhcp' || d.interface != i.interface || d.ignore == '1' || d.dhcpv4 == 'disabled') continue;
+				let start = d.start ?? '100';
+				let first = lo + ((ip(start) ?? int(start)) & (size - 1));
+				if (first == lo) first++;
+				if (first == addr) first++;
+				let last = min(hi - 1, first + int(d.limit ?? '150') - 1);
+				if (last == addr) last--;
+				if (first <= last) push(net.pools, [first,last]);
+			}
+			push(nets, net);
+		}
+	}
+	return nets;
+}
+
+function lines(command, warnings) {
+	let p = fs.popen(command, 'r');
+	let s = p?.read('all');
+	if (!p || p.close() != 0) push(warnings, command);
+	return split(trim(s || ''), /\n/);
+}
+
+function remote(observations) {
+	for (let path in fs.glob('/var/run/device-manager/*.json')) {
+		let stat = fs.stat(path);
+		if (!stat || stat.uid!=0 || stat.size>131072 || stat.mtime>time() || time()-stat.mtime>90) continue;
+		try {
+			let stations = json(fs.readfile(path));
+			if (type(stations)!='array') continue;
+			let ap = replace(fs.basename(path),/\.json$/,'');
+			for (let st in stations)
+				if (type(st?.mac)=='string' && mac(st.mac) && type(st.radio)=='string')
+					push(observations,{mac:st.mac,ap:ap+' / '+st.radio});
+		} catch(e) { continue; }
+	}
+}
+
+function snapshot(bus, sid, cfg, readLines) {
+	cfg ??= require('uci').cursor();
+	readLines ??= lines;
+	let dhcp = bus.call('uci','get',{config:'dhcp', ubus_rpc_session:sid})?.values;
+	if (!dhcp) die('Cannot read DHCP configuration');
+	let nets = networks(bus, cfg, dhcp);
+	let hosts = [], observations = [], warnings = [], failures = [];
+	for (let k,h in dhcp)
+		if (h['.type'] == 'host') push(hosts,h);
+	let leases = bus.call('luci-rpc','getDHCPLeases',{})?.dhcp_leases;
+	if (!leases) push(warnings,'DHCP leases');
+	let hints = bus.call('luci-rpc','getHostHints',{}) || {};
+	for (let m,h in hints)
+		if (h.name) push(observations,{mac:m,name:h.name});
+	for (let line in readLines('/sbin/ip neigh show',warnings)) {
+		let a = match(trim(line), /^([^ ]+) dev ([^ ]+) lladdr ([^ ]+).* ([A-Z]+)$/);
+		let failed = match(trim(line),/^([^ ]+) dev [^ ]+ FAILED$/);
+		if (failed) push(failures,failed[1]);
+		if (a) push(observations,{ mac:a[3], dev:a[2], ip:a[1], state:a[4] });
+	}
+	for (let line in readLines('/usr/sbin/bridge fdb show',warnings)) {
+		let a = match(trim(line), /^([^ ]+) dev ([^ ]+)/);
+		if (a && !match(line,/ (permanent|static|self|local)( |$)/))
+			push(observations,{mac:a[1],port:a[2],vlan:match(line,/ vlan ([0-9]+)/)?.[1]});
+	}
+	let wifi = {};
+	for (let radio, status in (bus.call('network.wireless','status',{}) || {}))
+		for (let iface in status.interfaces) {
+			let linked = iface.config?.network;
+			if (iface.ifname && linked) wifi[iface.ifname] = type(linked)=='array' ? linked[0] : linked;
+		}
+	for (let obj in bus.list()) {
+		if (index(obj,'hostapd.') != 0) continue;
+		let clients = bus.call(obj,'get_clients',{})?.clients;
+		if (!clients) push(warnings,obj);
+		for (let m,c in clients)
+			if (c.assoc || c.authorized) push(observations,{mac:m,network:wifi[substr(obj,8)],ap:'Local / ' + substr(obj,8)});
+	}
+	let metadata = bus.call('uci','get',{config:'device_manager',ubus_rpc_session:sid})?.values;
+	if (!metadata) die('Cannot read device metadata');
+	remote(observations);
+	let ports = metadata.main?.wired_port || [];
+	if (type(ports)=='string') ports=[ports];
+	for (let o in observations)
+		if (o.port && index(ports,o.port)>=0) o.wired=true;
+	let aliases = {}, ranges = [];
+	for (let k,h in metadata) {
+		if (h['.type']=='alias' && mac(h.mac)) aliases[mac(h.mac)] = h.label;
+		if (h['.type']=='range') push(ranges,h);
+	}
+	return {failures,metadata,aliases,ranges,hosts,leases:leases || [],nets,observations,warnings};
+}
+
+function keysFor(h) {
+	let parts = type(h.mac)=='array' ? h.mac : split(h.mac || '', /[ ,]+/);
+	return map(parts, mac);
+}
+
+function validate(s, old, a) {
+	let m = mac(a.mac), v = ip(a.ip);
+	if (!match(a.mac,/^([a-fA-F0-9]{12}|([a-fA-F0-9]{2}:){5}[a-fA-F0-9]{2}|([a-fA-F0-9]{2}-){5}[a-fA-F0-9]{2}|([a-fA-F0-9]{4}\.){2}[a-fA-F0-9]{4})$/))
+		die('Invalid MAC format');
+	if (!m || v == null || v < 16777216 || v >= 3758096384 || (v >> 24)==127)
+		die('Invalid unicast MAC or IPv4');
+	if (a.name && !match(a.name,/^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/))
+		die('Use a single valid DHCP hostname label');
+	if (a.lease && !match(a.lease,/^(infinite|[1-9][0-9]{0,6}[smhdw]?)$/))
+		die('Invalid lease duration');
+	if (length(s.warnings)) die('Incomplete snapshot. Check unavailable sources before assigning addresses.');
+	let valid = false;
+	for (let n in s.nets) {
+		if (a.ip == n.gateway || v == n.lo || v == n.hi) die('Interface, network or broadcast address');
+		if (n.id == a.network && v>n.lo && v<n.hi && length(n.pools)) valid = true;
+	}
+	if (!valid) die('Choose a usable address on the selected DHCP network');
+	for (let h in s.hosts) {
+		if (old && old['.name']==h['.name']) continue;
+		if (h.ip == a.ip || index(keysFor(h),m)>=0) die('Another reservation owns this MAC or IP');
+	}
+	for (let l in s.leases)
+		if (l.expires !== 0 && l.ipaddr == a.ip && mac(l.macaddr)!=m) die('Address leased to another device');
+	for (let o in s.observations)
+		if (o.ip == a.ip && mac(o.mac)!=m && o.state!='FAILED') die('Address seen on another device');
+	let values = {};
+	if (!old || old.ip != a.ip) values.ip = a.ip;
+	if (!old || keysFor(old)[0]!=m) values.mac = [m];
+	if ((old?.name || '')!=a.name) values.name = a.name;
+	if ((old?.leasetime || '')!=a.lease) values.leasetime = a.lease;
+	return values;
+}
+
+function stage(bus,sid,a,s) {
+	s ??= snapshot(bus,sid);
+	let config = 'dhcp', section = a.section, values, kind = 'host';
+	let op = section ? 'set' : 'add';
+	if (a.mode == 'alias' || a.mode == 'range') {
+		config = 'device_manager';
+		kind = a.mode;
+		if (match(a.label,/[[:cntrl:]]/) || length(a.label)>128) die('Invalid display label');
+		if (kind=='alias') {
+			let m = mac(a.mac);
+			if (!m) die('Invalid MAC');
+			section = 'm' + replace(m,':','');
+			values = {mac:m,label:a.label};
+		}
+		else {
+			let lo=ip(a.ip), hi=ip(a.end);
+			if (lo==null || hi==null || hi<lo || !length(filter(s.nets,n=>n.lo<=lo && hi<=n.hi)))
+				die('Invalid address range');
+			section = 'r' + lo + '_' + hi;
+			values = {start:a.ip,end:a.end,label:a.label};
+		}
+		let current = s.metadata[section];
+		if (current && current['.type']!=kind) die('Metadata section conflict');
+		op = !a.label ? 'delete' : current ? 'set' : 'add';
+		if (!current && !a.label) die('Nothing to remove');
+	}
+	else {
+		let old = section ? filter(s.hosts,h=>h['.name']==section)[0] : null;
+		if (section && (!old || length(keysFor(old))!=1 || !keysFor(old)[0] ||
+			!match(section,/^[a-zA-Z0-9_]+$/) || sprintf('%J',old)!=sprintf('%J',json(a.original))))
+			die('Changed or complex reservation. Refresh or use Network → DHCP and DNS.');
+		if (a.mode=='remove' && old) op='delete';
+		else if (a.mode=='reserve') values=validate(s,old,a);
+		else die('Invalid action');
+	}
+	let args = {config,ubus_rpc_session:sid};
+	if (op=='add') {
+		args.type=kind;
+		if (section) args.name=section;
+	}
+	else args.section=section;
+	if (op!='delete') {
+		if (!length(values)) die('Nothing changed');
+		args.values=values;
+	}
+	bus.call('uci',op,args);
+	let err = bus.error();
+	if (err) die('UCI staging failed. Review pending changes. ' + err);
+	return {ok:true};
+}
+
+function main() {
+	if (ARGV[0] == 'list') return methods;
+	let a = json(fs.stdin.read('all'));
+	let sid = a.ubus_rpc_session;
+	if (!match(sid || '', /^[a-f0-9]{32}$/)) die('LuCI session required');
+	let bus = require('ubus').connect();
+	if (ARGV[1]=='backup') return {content:fs.readfile('/etc/config/dhcp')};
+	if (ARGV[1]=='stage') {
+		for (let k,v in methods.stage) {
+			a[k] ??= '';
+			if (type(a[k])!='string') die('Expected text');
+		}
+		return stage(bus,sid,a);
+	}
+	return snapshot(bus,sid);
+}
+try { print(sprintf('%J',main())); }
+catch (e) { print(sprintf('%J',{error:e.message || 'Inventory failed'})); }
